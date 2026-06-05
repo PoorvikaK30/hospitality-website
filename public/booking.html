@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <nav>
+    <h2>Hopatility<span>Stay</span></h2>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/rooms.html">Rooms</a></li>
+      <li><a href="/booking.html">Booking</a></li>
+      <li><a href="/admin.html">Admin</a></li>
+      <li><a href="/contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="banner">
+  <h1>Book Your Room</h1>
+  <p>Choose valid dates and payment method.</p>
+</section>
+
+<section class="form-section">
+  <form class="booking-form" id="bookingForm">
+
+    <div>
+      <label>Full Name</label>
+      <input type="text" id="fullName" required>
+    </div>
+
+    <div>
+      <label>Email</label>
+      <input type="email" id="email" required>
+    </div>
+
+    <div>
+      <label>Phone Number</label>
+      <div style="display:flex; gap:10px;">
+        <select id="countryCode" required style="width:35%;">
+          <option value="+91" data-length="10">🇮🇳 +91 India</option>
+          <option value="+1" data-length="10">🇺🇸 +1 USA</option>
+          <option value="+44" data-length="10">🇬🇧 +44 UK</option>
+          <option value="+971" data-length="9">🇦🇪 +971 UAE</option>
+          <option value="+61" data-length="9">🇦🇺 +61 Australia</option>
+        </select>
+
+        <input 
+          type="tel" 
+          id="phone" 
+          placeholder="Enter phone number" 
+          required 
+          maxlength="10"
+          style="width:65%;"
+        >
+      </div>
+    </div>
+
+    <div>
+      <label>Room Name</label>
+      <input type="text" id="roomName" readonly>
+    </div>
+
+    <div>
+      <label>Price Per Night</label>
+      <input type="text" id="roomPrice" readonly>
+    </div>
+
+    <div>
+      <label>Guests</label>
+      <input type="number" id="guests" min="1" max="8" required>
+    </div>
+
+    <div>
+      <label>Check-in Date</label>
+      <input type="date" id="checkIn" required>
+    </div>
+
+    <div>
+      <label>Check-out Date</label>
+      <input type="date" id="checkOut" required>
+    </div>
+
+    <div>
+      <label>Payment Method</label>
+      <select id="paymentMethod" required>
+        <option value="">Select Payment</option>
+        <option>UPI</option>
+        <option>Debit/Credit Card</option>
+        <option>Net Banking</option>
+        <option>Cash at Hotel</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Total Amount</label>
+      <input type="text" id="totalAmount" readonly>
+    </div>
+
+    <div class="full">
+      <label>Special Request</label>
+      <textarea id="specialRequest" rows="4"></textarea>
+    </div>
+
+    <button class="btn full" type="submit">Make Payment & Confirm Booking</button>
+
+    <p id="bookingMsg" class="full"></p>
+
+  </form>
+</section>
+
+<footer>© 2026 HopatilityStay. All rights reserved.</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const room = params.get("room") || "Deluxe Comfort Room";
+const price = Number(params.get("price")) || 2499;
+
+document.getElementById("roomName").value = room;
+document.getElementById("roomPrice").value = "₹" + price.toLocaleString("en-IN");
+
+const checkIn = document.getElementById("checkIn");
+const checkOut = document.getElementById("checkOut");
+const totalAmount = document.getElementById("totalAmount");
+const bookingMsg = document.getElementById("bookingMsg");
+const countryCodeSelect = document.getElementById("countryCode");
+const phoneInput = document.getElementById("phone");
+
+const today = new Date().toISOString().split("T")[0];
+checkIn.min = today;
+checkOut.min = today;
+
+countryCodeSelect.addEventListener("change", function () {
+  const requiredLength = this.selectedOptions[0].dataset.length;
+  phoneInput.value = "";
+  phoneInput.maxLength = requiredLength;
+  phoneInput.placeholder = "Enter " + requiredLength + " digit number";
+});
+
+phoneInput.addEventListener("input", function () {
+  this.value = this.value.replace(/[^0-9]/g, "");
+});
+
+function calculateTotal() {
+  if (checkIn.value) {
+    checkOut.min = checkIn.value;
+  }
+
+  if (checkIn.value && checkOut.value) {
+    const inDate = new Date(checkIn.value);
+    const outDate = new Date(checkOut.value);
+
+    if (outDate <= inDate) {
+      totalAmount.value = "";
+      return;
+    }
+
+    const nights = (outDate - inDate) / (1000 * 60 * 60 * 24);
+    totalAmount.value = "₹" + (nights * price).toLocaleString("en-IN");
+  }
+}
+
+checkIn.addEventListener("change", calculateTotal);
+checkOut.addEventListener("change", calculateTotal);
+
+document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (new Date(checkOut.value) <= new Date(checkIn.value)) {
+    bookingMsg.style.color = "red";
+    bookingMsg.textContent = "Check-out date must be after check-in date.";
+    return;
+  }
+
+  if (!totalAmount.value) {
+    bookingMsg.style.color = "red";
+    bookingMsg.textContent = "Please select valid check-in and check-out dates.";
+    return;
+  }
+
+  const countryCode = countryCodeSelect.value;
+  const requiredLength = Number(countryCodeSelect.selectedOptions[0].dataset.length);
+  const phoneNumber = phoneInput.value.trim();
+
+  if (phoneNumber.length !== requiredLength) {
+    bookingMsg.style.color = "red";
+    bookingMsg.textContent = "Phone number must be " + requiredLength + " digits for selected country.";
+    return;
+  }
+
+  const totalNumber = Number(totalAmount.value.replace("₹", "").replace(/,/g, ""));
+
+  const booking = {
+    full_name: document.getElementById("fullName").value,
+    email: document.getElementById("email").value,
+    phone: countryCode + " " + phoneNumber,
+    room_name: room,
+    price: price,
+    guests: Number(document.getElementById("guests").value),
+    check_in: checkIn.value,
+    check_out: checkOut.value,
+    payment_method: document.getElementById("paymentMethod").value,
+    total_amount: totalNumber,
+    payment_status: "Pending",
+    razorpay_payment_id: "Not Paid"
+  };
+
+  try {
+    const response = await fetch("/api/bookings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(booking)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || result.message || "Booking failed");
+    }
+
+    bookingMsg.style.color = "green";
+    bookingMsg.textContent = "Booking saved successfully in MySQL! Booking ID: " + result.bookingId;
+
+    this.reset();
+    document.getElementById("roomName").value = room;
+    document.getElementById("roomPrice").value = "₹" + price.toLocaleString("en-IN");
+    totalAmount.value = "";
+
+  } catch (error) {
+    bookingMsg.style.color = "red";
+    bookingMsg.textContent = "Booking failed: " + error.message;
+  }
+});
+</script>
+
+</body>
+</html>

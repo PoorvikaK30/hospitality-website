@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header>
+<nav>
+<h2>Hopatility<span>Stay</span></h2>
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="/rooms.html">Rooms</a></li>
+<li><a href="/booking.html">Booking</a></li>
+<li><a href="/admin.html">Admin</a></li>
+<li><a href="/contact.html">Contact</a></li>
+</ul>
+</nav>
+</header>
+
+<section class="banner">
+<h1>Contact Us</h1>
+<p>We're available 24/7 for your hotel booking support.</p>
+</section>
+
+<section class="contact-section">
+
+<div class="contact-card">
+<h2>HopatilityStay</h2>
+
+<br>
+
+<p><strong>Phone:</strong> +91 98765 43210</p>
+
+<br>
+
+<p><strong>Email:</strong> support@hopatilitystay.com</p>
+
+<br>
+
+<p><strong>Address:</strong><br>
+HopatilityStay Hotels,<br>
+Gokul Road,<br>
+Hubballi, Karnataka - 580030,<br>
+India
+</p>
+
+<br>
+
+<p><strong>Customer Care:</strong> 1800-123-4567</p>
+
+</div>
+
+<div class="contact-card">
+
+<h2>Send Message</h2>
+
+<br>
+
+<form id="contactForm">
+
+<input type="text" placeholder="Your Name" required>
+
+<br><br>
+
+<input type="email" placeholder="Your Email" required>
+
+<br><br>
+
+<input type="text" placeholder="Subject" required>
+
+<br><br>
+
+<textarea rows="6" placeholder="Your Message" required></textarea>
+
+<br><br>
+
+<button type="submit" class="btn">Send Message</button>
+
+</form>
+
+<p id="msg" style="margin-top:15px;font-weight:bold;"></p>
+
+</div>
+
+</section>
+
+<footer>
+© 2026 HopatilityStay. All rights reserved.
+</footer>
+
+<script>
+document.getElementById("contactForm").addEventListener("submit", function(e){
+e.preventDefault();
+
+document.getElementById("msg").innerHTML =
+"✅ Message sent successfully. Our team will contact you shortly.";
+
+this.reset();
+});
+</script>
+
+</body>
+</html>

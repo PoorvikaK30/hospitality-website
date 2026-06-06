@@ -63,7 +63,14 @@
 
     <div>
       <label>Room Name</label>
-      <input type="text" id="roomName" readonly>
+      <select id="roomName" required>
+  <option value="Deluxe Comfort Room" data-price="2499">Deluxe Comfort Room - ₹2,499/night</option>
+  <option value="Premium City View Room" data-price="3499">Premium City View Room - ₹3,499/night</option>
+  <option value="Family Suite" data-price="4999">Family Suite - ₹4,999/night</option>
+  <option value="Executive Suite" data-price="6999">Executive Suite - ₹6,999/night</option>
+  <option value="Royal Luxury Room" data-price="8499">Royal Luxury Room - ₹8,499/night</option>
+  <option value="Garden View Room" data-price="2899">Garden View Room - ₹2,899/night</option>
+</select>
     </div>
 
     <div>
@@ -118,35 +125,40 @@
 
 <script>
 const params = new URLSearchParams(window.location.search);
-const room = params.get("room") || "Deluxe Comfort Room";
-const price = Number(params.get("price")) || 2499;
 
-document.getElementById("roomName").value = room;
-document.getElementById("roomPrice").value = "₹" + price.toLocaleString("en-IN");
-
+const roomSelect = document.getElementById("roomName");
+const roomPrice = document.getElementById("roomPrice");
 const checkIn = document.getElementById("checkIn");
 const checkOut = document.getElementById("checkOut");
 const totalAmount = document.getElementById("totalAmount");
 const bookingMsg = document.getElementById("bookingMsg");
-const countryCodeSelect = document.getElementById("countryCode");
-const phoneInput = document.getElementById("phone");
+
+const selectedRoom = params.get("room");
+const selectedPrice = params.get("price");
+
+if (selectedRoom) {
+  [...roomSelect.options].forEach(option => {
+    if (option.value === selectedRoom) option.selected = true;
+  });
+}
+
+function getPrice() {
+  return Number(roomSelect.selectedOptions[0].dataset.price);
+}
+
+function updateRoomPrice() {
+  const price = getPrice();
+  roomPrice.value = "₹" + price.toLocaleString("en-IN");
+  calculateTotal();
+}
 
 const today = new Date().toISOString().split("T")[0];
 checkIn.min = today;
 checkOut.min = today;
 
-countryCodeSelect.addEventListener("change", function () {
-  const requiredLength = this.selectedOptions[0].dataset.length;
-  phoneInput.value = "";
-  phoneInput.maxLength = requiredLength;
-  phoneInput.placeholder = "Enter " + requiredLength + " digit number";
-});
-
-phoneInput.addEventListener("input", function () {
-  this.value = this.value.replace(/[^0-9]/g, "");
-});
-
 function calculateTotal() {
+  const price = getPrice();
+
   if (checkIn.value) {
     checkOut.min = checkIn.value;
   }
@@ -165,8 +177,11 @@ function calculateTotal() {
   }
 }
 
+roomSelect.addEventListener("change", updateRoomPrice);
 checkIn.addEventListener("change", calculateTotal);
 checkOut.addEventListener("change", calculateTotal);
+
+updateRoomPrice();
 
 document.getElementById("bookingForm").addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -177,15 +192,16 @@ document.getElementById("bookingForm").addEventListener("submit", async function
     return;
   }
 
-  if (!totalAmount.value) {
+  const countryCode = document.getElementById("countryCode").value;
+  const selectedOption = document.getElementById("countryCode").selectedOptions[0];
+  const requiredLength = Number(selectedOption.dataset.length);
+  const phoneNumber = document.getElementById("phone").value.trim();
+
+  if (!/^[0-9]+$/.test(phoneNumber)) {
     bookingMsg.style.color = "red";
-    bookingMsg.textContent = "Please select valid check-in and check-out dates.";
+    bookingMsg.textContent = "Phone number should contain only digits.";
     return;
   }
-
-  const countryCode = countryCodeSelect.value;
-  const requiredLength = Number(countryCodeSelect.selectedOptions[0].dataset.length);
-  const phoneNumber = phoneInput.value.trim();
 
   if (phoneNumber.length !== requiredLength) {
     bookingMsg.style.color = "red";
@@ -193,13 +209,14 @@ document.getElementById("bookingForm").addEventListener("submit", async function
     return;
   }
 
+  const price = getPrice();
   const totalNumber = Number(totalAmount.value.replace("₹", "").replace(/,/g, ""));
 
   const booking = {
     full_name: document.getElementById("fullName").value,
     email: document.getElementById("email").value,
     phone: countryCode + " " + phoneNumber,
-    room_name: room,
+    room_name: roomSelect.value,
     price: price,
     guests: Number(document.getElementById("guests").value),
     check_in: checkIn.value,
@@ -226,11 +243,10 @@ document.getElementById("bookingForm").addEventListener("submit", async function
     }
 
     bookingMsg.style.color = "green";
-    bookingMsg.textContent = "Booking saved successfully in MySQL! Booking ID: " + result.bookingId;
+    bookingMsg.textContent = "Booking saved successfully! Booking ID: " + result.bookingId;
 
     this.reset();
-    document.getElementById("roomName").value = room;
-    document.getElementById("roomPrice").value = "₹" + price.toLocaleString("en-IN");
+    updateRoomPrice();
     totalAmount.value = "";
 
   } catch (error) {
